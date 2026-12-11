@@ -1,0 +1,19 @@
+# Gizli bilgiler
+credentials.json
+token.json
+.env
+
+# Veri
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Editör
+.vscode/
+.idea/

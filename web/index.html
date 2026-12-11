@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Başvuru Radar — Job Application Tracker</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='white'/%3E%3Cpath d='M16 8v-3M24 16h3M16 24v3M8 16H5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="bg-glow glow-a"></div>
+  <div class="bg-glow glow-b"></div>
+  <div class="bg-grid"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30">
+            <circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            <path d="M16 7V3.5M25 16h3.5M16 25v3.5M7 16H3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Başvuru Radar</h1>
+          <p>Job application tracker</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill demo" id="demoPill" hidden title="Demo data is loaded">
+          <span class="dot"></span>
+          <span>Demo data</span>
+        </div>
+        <div class="status-pill" id="connPill" title="Gmail connection status">
+          <span class="dot"></span>
+          <span id="connText">Checking…</span>
+        </div>
+        <div class="sync-meta" id="syncMeta">—</div>
+        <button class="btn ghost" id="refreshBtn" title="Sync now">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+        <button class="btn primary" id="connectBtn">Connect Gmail</button>
+      </div>
+    </header>
+
+    <section class="onboard" id="onboardBanner" hidden>
+      <div class="onboard-icon">✦</div>
+      <div class="onboard-body">
+        <h2 id="onboardTitle">No data yet</h2>
+        <p id="onboardText">Connect your Gmail account to start processing LinkedIn application emails automatically.</p>
+      </div>
+      <div class="onboard-actions">
+        <button class="btn primary" id="onboardConnect">Connect Gmail</button>
+        <button class="btn ghost" id="onboardDemo">Load demo data</button>
+      </div>
+    </section>
+
+    <section class="error-banner" id="errorBanner" hidden>
+      <div class="error-icon">!</div>
+      <div class="error-body">
+        <strong>Sync error</strong>
+        <p id="errorText"></p>
+      </div>
+      <button class="btn ghost sm" id="errorRetry">Retry</button>
+    </section>
+
+    <section class="kpis" id="kpis" aria-label="Summary statistics"></section>
+
+    <section class="charts" aria-label="Charts">
+      <article class="card chart-card">
+        <header class="card-head">
+          <div>
+            <h3>Status Distribution</h3>
+            <p>Current stage of your applications</p>
+          </div>
+        </header>
+        <div class="donut-wrap" id="statusDonut"></div>
+      </article>
+
+      <article class="card chart-card">
+        <header class="card-head">
+          <div>
+            <h3>Platform Distribution</h3>
+            <p>Applications by source</p>
+          </div>
+        </header>
+        <div class="platform-bars" id="platformBars"></div>
+      </article>
+
+      <article class="card chart-card wide">
+        <header class="card-head">
+          <div>
+            <h3>Last 30 Days</h3>
+            <p>Daily applications and views</p>
+          </div>
+          <div class="legend-inline">
+            <span><i class="lg lg-applied"></i>Applications</span>
+            <span><i class="lg lg-viewed"></i>Views</span>
+          </div>
+        </header>
+        <div class="trend-wrap" id="trendChart"></div>
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="card table-card">
+        <header class="card-head table-head">
+          <div>
+            <h3>Applications</h3>
+            <p id="tableSummary">—</p>
+          </div>
+          <div class="filters">
+            <div class="search">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+              </svg>
+              <input id="searchInput" type="search" placeholder="Search company or position…" autocomplete="off">
+            </div>
+            <select id="platformFilter" class="select" aria-label="Platform filter">
+              <option value="all">All platforms</option>
+              <option value="linkedin">LinkedIn</option>
+            </select>
+          </div>
+        </header>
+        <div class="chips" id="statusChips"></div>
+        <div class="table-wrap">
+          <table class="apps">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Position</th>
+                <th>Status</th>
+                <th>Last activity</th>
+                <th class="num">Events</th>
+              </tr>
+            </thead>
+            <tbody id="appRows"></tbody>
+          </table>
+          <div class="empty" id="tableEmpty" hidden>
+            <span>🔍</span>
+            <p>No applications match the filters.</p>
+          </div>
+        </div>
+      </article>
+
+      <aside class="card timeline-card">
+        <header class="card-head">
+          <div>
+            <h3>Recent Activity</h3>
+            <p>Latest events from your inbox</p>
+          </div>
+          <span class="live"><span class="dot"></span>live</span>
+        </header>
+        <div class="timeline" id="timeline"></div>
+      </aside>
+    </section>
+
+    <footer class="foot">
+      <span>Your data is stored only on this computer.</span>
+      <span class="foot-sep">•</span>
+      <span>Gmail is accessed with <b>read-only</b> permission.</span>
+      <button class="link" id="demoToolsBtn">Demo data</button>
+    </footer>
+  </div>
+
+  <!-- Application detail -->
+  <dialog class="dialog" id="appDialog">
+    <div class="dialog-inner">
+      <button class="dialog-close" data-close="appDialog" aria-label="Close">×</button>
+      <div id="appDialogBody"></div>
+    </div>
+  </dialog>
+
+  <!-- Gmail setup / connection -->
+  <dialog class="dialog" id="connectDialog">
+    <div class="dialog-inner">
+      <button class="dialog-close" data-close="connectDialog" aria-label="Close">×</button>
+      <h2 class="dialog-title">Connect Gmail</h2>
+      <p class="dialog-sub">Create a free Google Cloud OAuth client for the Gmail API. This is a one-time setup:</p>
+      <ol class="steps">
+        <li>Create a new project in the <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a>.</li>
+        <li>Go to <b>APIs &amp; Services → Library</b> and enable the <b>Gmail API</b>.</li>
+        <li>Open <b>OAuth consent screen</b> → External → enter an app name and email, then add yourself to the <b>Test users</b> list.</li>
+        <li><b>Credentials → Create credentials → OAuth client ID</b> → type: <b>Desktop app</b>.</li>
+        <li>Download the JSON file, rename it to <b>credentials.json</b> and place it here:</li>
+      </ol>
+      <code class="path" id="credPath">…</code>
+      <div class="dialog-note" id="connectNote">After placing the file, click the button below. The Google consent screen will open in your browser. Only read access is requested.</div>
+      <div class="dialog-actions">
+        <button class="btn ghost" data-close="connectDialog">Cancel</button>
+        <button class="btn ghost" id="authCancelBtn" hidden>Cancel connection</button>
+        <button class="btn primary" id="startAuthBtn">Start connection</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Demo management -->
+  <dialog class="dialog small" id="demoDialog">
+    <div class="dialog-inner">
+      <button class="dialog-close" data-close="demoDialog" aria-label="Close">×</button>
+      <h2 class="dialog-title">Demo data</h2>
+      <p class="dialog-sub">Load or clear sample applications to preview the dashboard without connecting real Gmail.</p>
+      <div class="dialog-actions">
+        <button class="btn danger" id="clearDemoBtn">Clear demo data</button>
+        <button class="btn primary" id="loadDemoBtn">Load demo data</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
